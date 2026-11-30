@@ -4,7 +4,8 @@ from math import isfinite
 from pathlib import Path
 
 
-OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+PROJECT_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = PROJECT_DIR.parent / "output"
 NODES_FILE = OUTPUT_DIR / "nodes.csv"
 EDGES_FILE = OUTPUT_DIR / "edges.csv"
 ADJACENCY_FILE = OUTPUT_DIR / "adjacency_list.json"

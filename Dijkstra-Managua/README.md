@@ -4,18 +4,20 @@ Proyecto final de Data Structures & Algorithms. La aplicación convierte las cal
 
 ## Abrir el mapa
 
-Con Python y Tkinter instalados, abre PowerShell en la carpeta del proyecto. Crea el entorno virtual e instala las dependencias una vez.
+Con Python y Tkinter instalados, abre PowerShell en la carpeta `DSA`, la raíz del repositorio. Si aún necesitas el entorno virtual, créalo e instala las dependencias.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r .\Dijkstra-Managua\requirements.txt
 ```
 
-Abre el mapa con este comando. Usa el entorno virtual del proyecto automáticamente.
+Desde `DSA`, abre el mapa con este comando. El lanzador encuentra el entorno virtual automáticamente.
 
 ```powershell
 .\map
 ```
+
+Si ya estás en `Dijkstra-Managua`, ejecuta `..\map`.
 
 Haz clic en el mapa para elegir el origen y luego el destino. La ruta se dibuja en rojo y la interfaz muestra su distancia. Si el destino no es alcanzable en la red vial, aparece un mensaje. Usa **Ruta aleatoria** para elegir dos nodos al azar y **Limpiar** para empezar de nuevo.
 
@@ -23,7 +25,7 @@ Para verificar las dependencias y ejecutar el ejemplo de Dijkstra, usa estos com
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe dijkstra.py
+.\.venv\Scripts\python.exe .\Dijkstra-Managua\dijkstra.py
 ```
 
 Si VS Code ya tenía otro intérprete seleccionado, busca **Python: Select Interpreter** en la paleta de comandos y elige el de `.venv`.
@@ -31,8 +33,8 @@ Si VS Code ya tenía otro intérprete seleccionado, busca **Python: Select Inter
 ## Regenerar los datos
 
 ```powershell
-.\.venv\Scripts\python.exe Generate_Network.py
-.\.venv\Scripts\python.exe Graph_Processing.py
+.\.venv\Scripts\python.exe .\Dijkstra-Managua\Generate_Network.py
+.\.venv\Scripts\python.exe .\Dijkstra-Managua\Graph_Processing.py
 ```
 
 `Generate_Network.py` descarga las calles de la zona y guarda las coordenadas de los nodos en `output/nodes.csv`. Guarda las aristas dirigidas, sus longitudes y las geometrías disponibles en `output/edges.csv`. La interfaz usa ambos archivos CSV. `Graph_Processing.py` genera `output/adjacency_list.json` para el ejemplo de la terminal.

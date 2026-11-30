@@ -1,7 +1,7 @@
 import csv
 import json
 
-from Graph_Processing import EDGES_FILE, NODES_FILE, OUTPUT_DIR
+from Graph_Processing import EDGES_FILE, NODES_FILE, OUTPUT_DIR, PROJECT_DIR
 
 
 METROCENTRO = (12.12801, -86.26486)
@@ -28,7 +28,7 @@ def main():
     import osmnx as ox
 
     ox.settings.use_cache = True
-    ox.settings.cache_folder = OUTPUT_DIR.parent / "cache"
+    ox.settings.cache_folder = PROJECT_DIR / "cache"
     print("Downloading Metrocentro road network...")
     graph = ox.graph.graph_from_point(
         METROCENTRO, dist=DISTANCE, network_type="drive", simplify=True
