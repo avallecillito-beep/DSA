@@ -1,55 +1,61 @@
-import json
 import heapq
-from pathlib import Path
+import json
+from math import inf, isfinite
 
-BASE_DIR = Path(__file__).parent
-ADJACENCY_FILE = BASE_DIR / "output" / "adjacency_list.json"
+from Graph_Processing import ADJACENCY_FILE
 
 
 def load_graph(path):
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+    with open(path, encoding="utf-8") as file:
+        data = json.load(file)
 
     graph = {}
     for node, neighbors in data.items():
-        graph.setdefault(int(node), [])
+        source = int(node)
+        edges = graph.setdefault(source, [])
         for neighbor, weight in neighbors:
-            graph[int(node)].append((int(neighbor), weight))
-            graph.setdefault(int(neighbor), [])
+            destination = int(neighbor)
+            if not isfinite(weight) or weight < 0:
+                raise ValueError(f"Invalid road length for edge {source} -> {destination}")
+            edges.append((destination, weight))
+            graph.setdefault(destination, [])
     return graph
 
+
 def dijkstra(graph, start, end):
-    """Return (path, distance_in_meters). If there is no path: ([], inf)."""
-    distances = {node: float("inf") for node in graph}
-    distances[start] = 0
+    """Find the shortest path in a graph with finite, nonnegative weights."""
+    if start not in graph or end not in graph:
+        return [], inf
+
+    distances = {start: 0}
     previous = {}
     queue = [(0, start)]
 
     while queue:
         dist, current = heapq.heappop(queue)
-        if current == end:
-            break
         if dist > distances[current]:
-                continue
+            continue
+        if current == end:
+            path = [end]
+            while path[-1] != start:
+                path.append(previous[path[-1]])
+            path.reverse()
+            return path, dist
+
         for neighbor, weight in graph[current]:
             new_dist = dist + weight
-            if new_dist < distances[neighbor]:
+            if new_dist < distances.get(neighbor, inf):
                 distances[neighbor] = new_dist
                 previous[neighbor] = current
                 heapq.heappush(queue, (new_dist, neighbor))
 
-    if distances[end] == float("inf"):
-        return [], float("inf")
+    return [], inf
 
-    path = [end]
-    while path[-1] != start:
-        path.append(previous[path[-1]])
-    return path[::-1], distances[end]
 
 if __name__ == "__main__":
-        graph = load_graph(ADJACENCY_FILE)
-        nodes = list(graph.keys())
-        path, distance = dijkstra(graph, nodes[0], nodes[-1])
-        print("Nodes:", len(graph))
+    graph = load_graph(ADJACENCY_FILE)
+    print("Nodes:", len(graph))
+    if graph:
+        path, distance = dijkstra(graph, next(iter(graph)), next(reversed(graph)))
         print("Path:", path)
         print("Distance (m):", round(distance, 2))
