@@ -11,10 +11,10 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Abre el mapa con el Python del entorno virtual.
+Abre el mapa con este comando. Usa el entorno virtual del proyecto automáticamente.
 
 ```powershell
-.\.venv\Scripts\python.exe map_ui.py
+.\map
 ```
 
 Haz clic en el mapa para elegir el origen y luego el destino. La ruta se dibuja en rojo y la interfaz muestra su distancia. Si el destino no es alcanzable en la red vial, aparece un mensaje. Usa **Ruta aleatoria** para elegir dos nodos al azar y **Limpiar** para empezar de nuevo.
