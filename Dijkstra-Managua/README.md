@@ -21,7 +21,7 @@ Si ya estás en `Dijkstra-Managua`, ejecuta `..\map`.
 
 Haz clic en el mapa para elegir el origen y luego el destino. La ruta se dibuja en rojo y la interfaz muestra su distancia. Si el destino no es alcanzable en la red vial, aparece un mensaje. Usa **Ruta aleatoria** para elegir dos nodos al azar y **Limpiar** para empezar de nuevo.
 
-Para verificar las dependencias y ejecutar el ejemplo de Dijkstra, usa estos comandos. Con los datos incluidos, el ejemplo imprime 1294 nodos y una ruta de 798.69 metros.
+Para verificar las dependencias y ejecutar el ejemplo de Dijkstra, usa estos comandos. Con los datos incluidos, el ejemplo imprime 1294 nodos y una ruta de 869.87 metros.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip check
@@ -37,7 +37,7 @@ Si VS Code ya tenía otro intérprete seleccionado, busca **Python: Select Inter
 .\.venv\Scripts\python.exe .\Dijkstra-Managua\Graph_Processing.py
 ```
 
-`Generate_Network.py` descarga las calles de la zona y guarda las coordenadas de los nodos en `output/nodes.csv`. Guarda las aristas dirigidas, sus longitudes y las geometrías disponibles en `output/edges.csv`. La interfaz usa ambos archivos CSV. `Graph_Processing.py` genera `output/adjacency_list.json` para el ejemplo de la terminal.
+`Generate_Network.py` guarda los datos del mapa en `Dijkstra-Managua/output/`. La interfaz y el ejemplo de Dijkstra usan `nodes.csv` y `edges.csv`. `Graph_Processing.py` exporta la lista de adyacencia a `adjacency_list.json` en esa misma carpeta.
 
 Datos del mapa © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
