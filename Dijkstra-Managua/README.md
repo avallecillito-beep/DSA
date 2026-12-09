@@ -19,7 +19,7 @@ Desde `DSA`, abre el mapa con este comando. El lanzador encuentra el entorno vir
 
 Si ya estás en `Dijkstra-Managua`, ejecuta `..\map`.
 
-Haz clic en el mapa para elegir el origen y luego el destino. La ruta se dibuja en rojo y la interfaz muestra su distancia. Si el destino no es alcanzable en la red vial, aparece un mensaje. Usa **Ruta aleatoria** para elegir dos nodos al azar y **Limpiar** para empezar de nuevo.
+Haz clic en el mapa para elegir el origen y luego el destino. Los nodos que visita Dijkstra y los tramos por los que llega a ellos aparecen en rojo conforme avanza la animación. Al terminar, la ruta más corta se dibuja en verde y la interfaz muestra su distancia. Si el destino no es alcanzable en la red vial, aparece un mensaje. Usa **Ruta aleatoria** para elegir dos nodos al azar y **Limpiar** para empezar de nuevo.
 
 Para verificar las dependencias y ejecutar el ejemplo de Dijkstra, usa estos comandos. Con los datos incluidos, el ejemplo imprime 1294 nodos y una ruta de 869.87 metros.
 

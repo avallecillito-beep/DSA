@@ -19,7 +19,10 @@ from Graph_Processing import build_adjacency, load_network
 
 # Configuration
 SPEED_KMH = 40
-ANIMATION_DELAY_MS = 250
+ANIMATION_DELAY_MS = 40
+MAX_SEARCH_FRAMES = 75
+SEARCH_COLOR = "#d93025"
+ROUTE_COLOR = "#188038"
 
 
 class MapApp:
@@ -247,8 +250,9 @@ class MapApp:
         marker = self.ax.scatter(
             x, y,
             s=80,
-            color="#188038",
-            edgecolors="white",
+            facecolors="none",
+            edgecolors=ROUTE_COLOR,
+            linewidths=2,
             zorder=5
         )
 
@@ -264,8 +268,9 @@ class MapApp:
         marker = self.ax.scatter(
             x, y,
             s=80,
-            color="#1a73e8",
-            edgecolors="white",
+            facecolors="none",
+            edgecolors="#1a73e8",
+            linewidths=2,
             zorder=5
         )
 
@@ -273,152 +278,89 @@ class MapApp:
 
 
     def run_dijkstra(self):
-
-        # Measure algorithm execution time
+        visits = []
         started = time.perf_counter()
 
         path, distance = dijkstra(
             self.graph,
             self.start,
-            self.end
+            self.end,
+            on_visit=lambda node, predecessor: visits.append((node, predecessor))
         )
+        elapsed_ms = (time.perf_counter() - started) * 1000
 
-        elapsed_ms = (
-            time.perf_counter() - started
-        ) * 1000
+        explored_nodes = [self.coords[node] for node, _ in visits]
+        explored_roads = [
+            self.shortest_roads[predecessor, node][1]
+            for node, predecessor in visits[1:]
+        ]
 
-        # Handle unreachable destinations
+        roads = LineCollection(
+            [], colors=SEARCH_COLOR, linewidths=1.2, alpha=0.8, zorder=3
+        )
+        self.ax.add_collection(roads, autolim=False)
+        nodes = self.ax.scatter(
+            [], [], s=7, color=SEARCH_COLOR, linewidths=0, zorder=4.5
+        )
+        self.route_artists.extend((roads, nodes))
+
+        total = len(explored_nodes)
+        batch_size = max(1, math.ceil(total / MAX_SEARCH_FRAMES))
+        self.status.set("Explorando la red vial con Dijkstra…")
+
+        def animate_search(shown):
+            self.animation_id = None
+
+            if shown == total:
+                self.show_result(path, distance, elapsed_ms)
+                return
+
+            shown = min(shown + batch_size, total)
+            nodes.set_offsets(explored_nodes[:shown])
+            roads.set_segments(explored_roads[:shown - 1])
+            self.progress.set(f"Nodos explorados: {shown:,} de {total:,}")
+            self.canvas.draw_idle()
+
+            self.animation_id = self.master.after(
+                ANIMATION_DELAY_MS, animate_search, shown
+            )
+
+        animate_search(0)
+
+
+    def show_result(self, path, distance, elapsed_ms):
         if not path:
-
             self.status.set(
                 "No existe una ruta entre estos dos puntos."
             )
-
-            self.progress.set("")
             self.canvas.draw_idle()
-
             return
 
-        # Calculate estimated travel time
+        if len(path) > 1:
+            route_points = [self.coords[path[0]]]
+            for edge in zip(path, path[1:]):
+                _, points = self.shortest_roads[edge]
+                route_points.extend(points[1:])
+
+            xs, ys = zip(*route_points)
+            line, = self.ax.plot(
+                xs, ys, color=ROUTE_COLOR, linewidth=2.8,
+                solid_capstyle="round", zorder=4
+            )
+            self.route_artists.append(line)
+
         speed_ms = SPEED_KMH / 3.6
-
         total_seconds = round(distance / speed_ms)
+        minutes, seconds = divmod(total_seconds, 60)
 
-        minutes, seconds = divmod(
-            total_seconds, 60
-        )
-
-        # Display route information
         self.status.set(
             f"Distancia: {distance:,.0f} m "
             f"({distance / 1000:.2f} km) | "
             f"Viaje estimado: {minutes} min {seconds} s | "
-            f"Nodos: {len(path)} | "
+            f"Nodos de la ruta: {len(path)} | "
             f"Dijkstra: {elapsed_ms:.2f} ms"
         )
-
-        # Create an initially empty route
-        line = LineCollection(
-            [],
-            colors="#d93025",
-            linewidths=3,
-            zorder=4
-        )
-
-        self.ax.add_collection(
-            line,
-            autolim=False
-        )
-
-        self.route_artists.append(line)
-
-        # Create moving yellow marker
-        marker, = self.ax.plot(
-            [],
-            [],
-            "o",
-            color="#f9ab00",
-            markersize=8,
-            zorder=6
-        )
-
-        self.route_artists.append(marker)
-
-        # Start route animation
-        self.animate_route(
-            path,
-            0,
-            line,
-            marker,
-            [],
-            0
-        )
-
-
-    def animate_route(
-        self, path, index, line,
-        marker, segments, traveled
-    ):
-
-        self.animation_id = None
-
-        # Current node
-        node = path[index]
-
-        # Add the next road segment
-        if index > 0:
-
-            edge = (path[index - 1], node)
-
-            weight, points = self.shortest_roads[edge]
-
-            segments.append(points)
-
-            traveled += weight
-
-            line.set_segments(segments)
-
-        # Move marker to current node
-        x, y = self.coords[node]
-
-        marker.set_data([x], [y])
-
-        # Display animation progress
-        self.progress.set(
-            f"Nodo: {index + 1}/{len(path)} | "
-            f"ID: {node} | "
-            f"Distancia recorrida: {traveled:,.0f} m"
-        )
-
         self.canvas.draw_idle()
-
-        # Schedule the next animation step
-        if index + 1 < len(path):
-
-            self.animation_id = self.master.after(
-                ANIMATION_DELAY_MS,
-                self.animate_route,
-                path,
-                index + 1,
-                line,
-                marker,
-                segments,
-                traveled
-            )
-
-        # Finish animation
-        else:
-
-            marker.set_visible(False)
-
-            self.progress.set(
-                f"Ruta completada | "
-                f"Nodos recorridos: {len(path)} | "
-                f"Distancia: {traveled:,.0f} m | "
-                f"Destino: {node}"
-            )
-
-            self.canvas.draw_idle()
 
 
     def random_route(self):

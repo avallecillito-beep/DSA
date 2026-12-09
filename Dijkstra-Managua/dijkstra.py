@@ -5,7 +5,8 @@ from math import inf
 from Graph_Processing import build_adjacency, load_network
 
 
-def dijkstra(graph, start, end):
+def dijkstra(graph, start, end, *, on_visit=None):
+    """Find the shortest path and optionally report each settled node and its predecessor."""
 
     if start not in graph or end not in graph:
         return [], inf
@@ -23,6 +24,9 @@ def dijkstra(graph, start, end):
         # Ignore outdated distances
         if dist > distances[current]:
             continue
+
+        if on_visit is not None:
+            on_visit(current, previous.get(current))
 
         # Reconstruct the shortest path
         if current == end:
